@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Political Strategy Matrix — Constituency: Metropolis North</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f1923;
+            --panel-bg: #1a2535;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --accent-blue: #378ADD;
+            --accent-green: #639922;
+            --accent-coral: #D85A30;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Navigation */
+        nav {
+            background-color: #050a0f;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-title h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-title p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            margin-top: 2px;
+        }
+
+        .utc-clock {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--accent-blue);
+        }
+
+        /* Tabs Bar */
+        .tabs-bar {
+            background-color: #0a1118;
+            display: flex;
+            padding: 0 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-blue);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background-color: #050a0f;
+            padding: 0.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            box-shadow: 0 0 10px #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* Common Components */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+
+        h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+        .monospace { font-family: var(--font-mono); }
+
+        /* Sliders */
+        .slider-container {
+            margin-bottom: 2rem;
+            background: rgba(255,255,255,0.03);
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]:focus { outline: none; }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+        }
+
+        /* Typography Helper Classes */
+        .text-blue { color: var(--accent-blue); }
+        .text-green { color: var(--accent-green); }
+        .text-coral { color: var(--accent-coral); }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-title">
+            <h1>Predictive Political Strategy Matrix — Constituency: Metropolis North</h1>
+            <p>CYBERJOAR AI OC.41335 | Powered by OSINT + Historical Data</p>
+        </div>
+        <div class="utc-clock" id="clock">00:00:00 UTC</div>
+    </nav>
+
+    <div class="tabs-bar">
+        <div class="tab active" onclick="switchTab(1)">Probability of Win</div>
+        <div class="tab" onclick="switchTab(2)">Factor Matrix</div>
+        <div class="tab" onclick="switchTab(3)">OSINT Sentiment</div>
+        <div class="tab" onclick="switchTab(4)">Swing Analysis</div>
+    </div>
+
+    <main>
+        <!-- Tab 1 -->
+        <div id="tab1" class="tab-content active">
+            <div class="slider-container">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <label>Voter Turnout Scenario</label>
+                    <span class="monospace" id="turnoutValue">65%</span>
+                </div>
+                <input type="range" id="turnoutSlider" min="40" max="90" step="5" value="65">
+            </div>
+
+            <div class="grid-3" id="candidateCards">
+                <!-- Cards will be injected by JS -->
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <h2>Swing Voter Analysis</h2>
+                <div id="swingAnalysisText" style="line-height: 1.6; color: var(--text-secondary);"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2 -->
+        <div id="tab2" class="tab-content">
+            <div id="matrixContainer"></div>
+        </div>
+
+        <!-- Tab 3 -->
+        <div id="tab3" class="tab-content">
+            <div id="osintContainer"></div>
+        </div>
+
+        <!-- Tab 4 -->
+        <div id="tab4" class="tab-content">
+            <div id="swingContainer"></div>
+        </div>
+    </main>
+
+    <div class="status-bar">
+        <span><span class="status-dot"></span> OSINT FEED ACTIVE</span>
+        <span id="statusBarTime">SYSTEM INITIALIZED</span>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            turnout: 65,
+            activeTab: 1,
+            candidates: [
+                { id: 'A', name: 'James Thorne', party: 'National Alliance', role: 'Incumbent', color: '#378ADD' },
+                { id: 'B', name: 'Elena Vance', party: 'Progressive Front', role: 'Challenger', color: '#639922' },
+                { id: 'C', name: 'Marcus Sol', party: 'Local Alliance', role: 'Independent', color: '#D85A30' }
+            ]
+        };
+
+        // Data for Tab 1 interpolation
+        const turnoutData = {
+            A: { 40: 34, 50: 35, 60: 37, 70: 32, 80: 29, 90: 26 },
+            B: { 40: 40, 50: 42, 60: 46, 70: 51, 80: 53, 90: 55 },
+            C: { 40: 26, 50: 23, 60: 17, 70: 17, 80: 18, 90: 19 }
+        };
+
+        // Clock logic
+        function updateClock() {
+            const now = new Date();
+            const utc = now.toISOString().split('T')[1].split('.')[0] + ' UTC';
+            document.getElementById('clock').textContent = utc;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        document.getElementById('statusBarTime').textContent = 'SYSTEM ACTIVE | ' + new Date().toISOString().replace('T', ' ').split('.')[0];
+
+        // Tab switching
+        function switchTab(idx) {
+            state.activeTab = idx;
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', i + 1 === idx);
+            });
+            document.querySelectorAll('.tab-content').forEach((c, i) => {
+                c.classList.toggle('active', i + 1 === idx);
+            });
+
+            if (idx === 2) renderFactorMatrix();
+            if (idx === 3) renderOSINT();
+            if (idx === 4) renderSwingAnalysis();
+        }
+
+        // --- TAB 1 LOGIC ---
+        function getInterpolatedValue(candidateId, turnout) {
+            const data = turnoutData[candidateId];
+            const steps = Object.keys(data).map(Number).sort((a,b) => a-b);
+            
+            if (data[turnout] !== undefined) return data[turnout];
+            
+            let low = steps[0], high = steps[steps.length-1];
+            for (let i = 0; i < steps.length - 1; i++) {
+                if (turnout > steps[i] && turnout < steps[i+1]) {
+                    low = steps[i];
+                    high = steps[i+1];
+                    break;
+                }
+            }
+            
+            const lowVal = data[low];
+            const highVal = data[high];
+            const ratio = (turnout - low) / (high - low);
+            return lowVal + ratio * (highVal - lowVal);
+        }
+
+        function updatePoW() {
+            const valA = getInterpolatedValue('A', state.turnout);
+            const valB = getInterpolatedValue('B', state.turnout);
+            const valC = getInterpolatedValue('C', state.turnout);
+            
+            const sum = valA + valB + valC;
+            const normalizedA = (valA / sum) * 100;
+            const normalizedB = (valB / sum) * 100;
+            const normalizedC = (valC / sum) * 100;
+
+            const values = { A: normalizedA, B: normalizedB, C: normalizedC };
+            const leader = Object.keys(values).reduce((a, b) => values[a] > values[b] ? a : b);
+
+            renderCandidateCards(values, leader);
+            updateSwingAnalysisText();
+        }
+
+        function renderCandidateCards(values, leader) {
+            const container = document.getElementById('candidateCards');
+            container.innerHTML = state.candidates.map(c => `
+                <div class="card" style="text-align: center; position: relative;">
+                    ${c.id === leader ? '<span style="position: absolute; top: -10px; right: 10px; background: var(--accent-green); color: white; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; letter-spacing: 1px;">PROJECTED LEADER</span>' : ''}
+                    <div style="font-weight: 700; margin-bottom: 2px;">${c.name}</div>
+                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 10px;">${c.party} • ${c.role}</div>
+                    
+                    <div style="position: relative; width: 120px; height: 120px; margin: 20px auto;">
+                        <svg width="120" height="120" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" />
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="${c.color}" stroke-width="8" 
+                                stroke-dasharray="339.29" 
+                                stroke-dashoffset="${339.29 * (1 - values[c.id]/100)}" 
+                                transform="rotate(-90 60 60)" 
+                                style="transition: stroke-dashoffset 0.5s ease" />
+                        </svg>
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700;">
+                            ${Math.round(values[c.id])}%
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 5px; color: var(--text-secondary);">
+                            <span>Vote Share Estimate</span>
+                            <span class="monospace">${(values[c.id] * 0.9).toFixed(1)}%</span>
+                        </div>
+                        <div style="height: 4px; background: rgba(255,255,255,0.05); width: 100%; border-radius: 2px; overflow: hidden;">
+                            <div style="height: 100%; background: ${c.color}; width: ${values[c.id]}%; transition: width 0.5s ease;"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateSwingAnalysisText() {
+            const textEl = document.getElementById('swingAnalysisText');
+            if (state.turnout < 55) {
+                textEl.textContent = "Low turnout favors entrenched Party base. Candidate A holds ground.";
+            } else if (state.turnout <= 70) {
+                textEl.textContent = "Moderate turnout scenario. Candidate B leads on youth mobilization.";
+            } else {
+                textEl.textContent = "High turnout strongly favors Candidate B. Anti-incumbency wave likely.";
+            }
+        }
+
+        document.getElementById('turnoutSlider').addEventListener('input', (e) => {
+            state.turnout = parseInt(e.target.value);
+            document.getElementById('turnoutValue').textContent = state.turnout + '%';
+            updatePoW();
+        });
+
+        // Initialize Tab 1
+        updatePoW();
+
+        // --- PLACEHOLDERS FOR OTHER TABS ---
+        // --- TAB 2 LOGIC ---
+        const matrixData = [
+            { factor: 'Incumbency Effect', weight: 0.15, scores: { A: 45, B: 0, C: 0 }, notes: { A: 'Anti-incumbency risk in wards 7–12', B: 'N/A (Challenger)', C: 'N/A (Independent)' } },
+            { factor: 'Party Strength', weight: 0.20, scores: { A: 78, B: 72, C: 30 }, notes: { A: 'Strong national presence, cadre-based mobilization', B: 'Regional powerhouse, significant ground network', C: 'Local only, limited organizational depth' } },
+            { factor: 'Past Work / OSINT Verified', weight: 0.18, scores: { A: 65, B: 70, C: 40 }, notes: { A: '14 development projects verified via OSINT, mixed reviews', B: 'High social activism score, 3 viral campaigns', C: 'Limited public record, low digital footprint' } },
+            { factor: 'Personal Base', weight: 0.15, scores: { A: 60, B: 75, C: 82 }, notes: { A: 'Traditional loyalists, older demographic skew', B: 'Youth and urban appeal, first-time voter mobilization', C: 'Hyper-local community stronghold, high trust index' } },
+            { factor: 'Religious / Caste Bloc', weight: 0.20, scores: { A: 48, B: 80, C: 55 }, notes: { A: 'Split support across 3 communities', B: 'Solidified dominant bloc endorsement', C: 'Minority niche, concentrated but small' } },
+            { factor: 'Digital Sentiment (OSINT)', weight: 0.12, scores: { A: 38, B: 78, C: 35 }, notes: { A: 'Neutral to negative, declining trend last 14 days', B: 'Highly positive, trending on local platforms', C: 'Low visibility, minimal online presence' } }
+        ];
+
+        function renderFactorMatrix() {
+            const container = document.getElementById('matrixContainer');
+            
+            let totals = { A: 0, B: 0, C: 0 };
+            matrixData.forEach(row => {
+                totals.A += row.scores.A * row.weight;
+                totals.B += row.scores.B * row.weight;
+                totals.C += row.scores.C * row.weight;
+            });
+
+            let tableHtml = `
+                <div class="card" style="padding: 0; overflow: hidden;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                        <thead style="background: rgba(255,255,255,0.02);">
+                            <tr>
+                                <th style="padding: 1rem; color: var(--text-secondary); width: 200px;">FACTOR</th>
+                                <th style="padding: 1rem; color: var(--text-secondary); width: 80px;">WEIGHT</th>
+                                <th style="padding: 1rem; color: var(--accent-blue);">CANDIDATE A</th>
+                                <th style="padding: 1rem; color: var(--accent-green);">CANDIDATE B</th>
+                                <th style="padding: 1rem; color: var(--accent-coral);">CANDIDATE C</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${matrixData.map(row => `
+                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                    <td style="padding: 1rem; font-weight: 600;">${row.factor}</td>
+                                    <td style="padding: 1rem;" class="monospace">${(row.weight * 100)}%</td>
+                                    ${state.candidates.map(c => `
+                                        <td style="padding: 1rem;">
+                                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                                <span class="monospace">${row.scores[c.id]}/100</span>
+                                            </div>
+                                            <div style="height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px;">
+                                                <div style="height: 100%; width: ${row.scores[c.id]}%; background: ${c.color}; border-radius: 2px;"></div>
+                                            </div>
+                                            <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 5px; font-style: italic;">
+                                                ${row.notes[c.id]}
+                                            </div>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                            `).join('')}
+                            <tr style="background: rgba(255,255,255,0.03);">
+                                <td colspan="2" style="padding: 1.5rem; font-weight: 800; font-size: 1rem;">WEIGHTED TOTAL SCORE</td>
+                                ${state.candidates.map(c => `
+                                    <td style="padding: 1.5rem;">
+                                        <div style="font-size: 1.2rem; font-weight: 800; margin-bottom: 8px;" class="monospace">${totals[c.id].toFixed(1)}</div>
+                                        <div style="height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px;">
+                                            <div style="height: 100%; width: ${totals[c.id]}%; background: ${c.color}; border-radius: 4px;"></div>
+                                        </div>
+                                    </td>
+                                `).join('')}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid-3" style="margin-top: 2rem;">
+                    <div class="card" style="border-left: 4px solid #FFC107;">
+                        <h3 style="color: #FFC107; font-size: 0.8rem; margin-bottom: 0.5rem;">STRATEGIC ALERT: CANDIDATE A</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                            Candidate A is strong on Party Strength but critically weak on Digital Sentiment. Recommend immediate social media campaign in wards 3–9.
+                        </p>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--accent-green);">
+                        <h3 style="color: var(--accent-green); font-size: 0.8rem; margin-bottom: 0.5rem;">STRATEGIC ALERT: CANDIDATE B</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                            Candidate B holds decisive advantage in Caste Bloc consolidation and Digital Sentiment. Primary risk: complacency in low-turnout scenario.
+                        </p>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--accent-coral);">
+                        <h3 style="color: var(--accent-coral); font-size: 0.8rem; margin-bottom: 0.5rem;">STRATEGIC ALERT: CANDIDATE C</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                            Candidate C's Personal Base score (82) is deceptively high but insufficient to overcome structural weaknesses in Party Strength and Caste Bloc.
+                        </p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = tableHtml;
+        }
+        // --- TAB 3 LOGIC ---
+        let osintChart = null;
+
+        const sentimentData = {
+            A: { pos: 28, neu: 42, neg: 30, keywords: ["anti-incumbency", "corruption allegations", "road project", "price rise", "unfulfilled promises"] },
+            B: { pos: 65, neu: 25, neg: 10, keywords: ["youth leader", "employment", "change", "clean candidate", "development"] },
+            C: { pos: 30, neu: 48, neg: 22, keywords: ["local hero", "community work", "independent", "no party pressure", "grassroots"] }
+        };
+
+        const platformData = {
+            labels: ['Twitter/X', 'Facebook', 'Local Forums', 'YouTube', 'WhatsApp Groups'],
+            datasets: [
+                { label: 'Candidate A', data: [32, 40, 45, 35, 55], backgroundColor: '#378ADD' },
+                { label: 'Candidate B', data: [71, 65, 58, 72, 60], backgroundColor: '#639922' },
+                { label: 'Candidate C', data: [28, 33, 50, 25, 48], backgroundColor: '#D85A30' }
+            ]
+        };
+
+        function renderOSINT() {
+            const container = document.getElementById('osintContainer');
+            container.innerHTML = `
+                <div class="grid-3" style="margin-bottom: 2rem;">
+                    ${state.candidates.map(c => `
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <div style="font-weight: 700;">${c.name}</div>
+                                <span style="font-size: 0.6rem; padding: 2px 6px; background: rgba(255,255,255,0.05); color: var(--text-secondary); border-radius: 4px;">${c.party}</span>
+                            </div>
+                            <div style="height: 24px; display: flex; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                                <div style="width: ${sentimentData[c.id].pos}%; background: #4CAF50; height: 100%;" title="Positive: ${sentimentData[c.id].pos}%"></div>
+                                <div style="width: ${sentimentData[c.id].neu}%; background: #9E9E9E; height: 100%;" title="Neutral: ${sentimentData[c.id].neu}%"></div>
+                                <div style="width: ${sentimentData[c.id].neg}%; background: #F44336; height: 100%;" title="Negative: ${sentimentData[c.id].neg}%"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-secondary);" class="monospace">
+                                <span>POS: ${sentimentData[c.id].pos}%</span>
+                                <span>NEU: ${sentimentData[c.id].neu}%</span>
+                                <span>NEG: ${sentimentData[c.id].neg}%</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2>Platform Breakdown</h2>
+                        <div style="display: flex; gap: 1rem; font-size: 0.7rem;" class="monospace">
+                            <div style="display: flex; align-items: center;"><span style="width: 10px; height: 10px; background: var(--accent-blue); display: inline-block; margin-right: 5px;"></span> A</div>
+                            <div style="display: flex; align-items: center;"><span style="width: 10px; height: 10px; background: var(--accent-green); display: inline-block; margin-right: 5px;"></span> B</div>
+                            <div style="display: flex; align-items: center;"><span style="width: 10px; height: 10px; background: var(--accent-coral); display: inline-block; margin-right: 5px;"></span> C</div>
+                        </div>
+                    </div>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="platformChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    ${state.candidates.map(c => `
+                        <div class="card">
+                            <h2>Trending: ${c.id}</h2>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                ${sentimentData[c.id].keywords.map(k => `
+                                    <span style="background: rgba(255,255,255,0.03); border: 1px solid ${c.color}44; color: ${c.color}; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 500;">
+                                        ${k}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // Initialize Chart.js
+            setTimeout(() => {
+                const ctx = document.getElementById('platformChart').getContext('2d');
+                if (osintChart) osintChart.destroy();
+                osintChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: platformData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)', font: { family: 'var(--font-mono)' } } },
+                            x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 10 } } }
+                        }
+                    }
+                });
+            }, 50);
+        }
+        // --- TAB 4 LOGIC ---
+        let swingState = { swingB: 10, antiInc: 15 };
+
+        function calculateSwingPoW() {
+            // Base values at 65% turnout
+            const baseA = getInterpolatedValue('A', 65);
+            const baseB = getInterpolatedValue('B', 65);
+            const baseC = getInterpolatedValue('C', 65);
+            const sum = baseA + baseB + baseC;
+            
+            const normA = (baseA / sum) * 100;
+            const normB = (baseB / sum) * 100;
+
+            let adjB = normB + (swingState.swingB * 0.6);
+            let adjA = normA - (swingState.antiInc * 0.4) - (swingState.swingB * 0.3);
+            
+            adjA = Math.max(5, Math.min(85, adjA));
+            adjB = Math.max(5, Math.min(85, adjB));
+            let adjC = 100 - adjA - adjB;
+            adjC = Math.max(5, Math.min(85, adjC));
+            // Re-normalize if clamping broke the sum
+            const newSum = adjA + adjB + adjC;
+            return { A: (adjA/newSum)*100, B: (adjB/newSum)*100, C: (adjC/newSum)*100 };
+        }
+
+        function renderSwingAnalysis() {
+            const container = document.getElementById('swingContainer');
+            const values = calculateSwingPoW();
+            
+            container.innerHTML = `
+                <div class="grid-3" style="grid-template-columns: 1fr 2fr; gap: 2rem;">
+                    <div>
+                        <div class="card" style="margin-bottom: 1.5rem;">
+                            <h2>Scenario Simulator</h2>
+                            <div class="slider-container" style="padding: 10px 0; background: none;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.8rem;">
+                                    <label>Swing toward B</label>
+                                    <span class="monospace">${swingState.swingB}%</span>
+                                </div>
+                                <input type="range" min="0" max="30" value="${swingState.swingB}" oninput="updateSwing('swingB', this.value)">
+                            </div>
+                            <div class="slider-container" style="padding: 10px 0; background: none;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.8rem;">
+                                    <label>Anti-Incumbency</label>
+                                    <span class="monospace">${swingState.antiInc}%</span>
+                                </div>
+                                <input type="range" min="0" max="40" value="${swingState.antiInc}" oninput="updateSwing('antiInc', this.value)">
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 style="margin-bottom: 2rem;">Adjusted Probability</h2>
+                            <div style="display: flex; justify-content: space-around; gap: 10px;">
+                                ${state.candidates.map(c => `
+                                    <div style="text-align: center;">
+                                        <div style="position: relative; width: 80px; height: 80px; margin: 0 auto 10px;">
+                                            <svg width="80" height="80" viewBox="0 0 80 80">
+                                                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6" />
+                                                <circle cx="40" cy="40" r="34" fill="none" stroke="${c.color}" stroke-width="6" 
+                                                    stroke-dasharray="213.63" 
+                                                    stroke-dashoffset="${213.63 * (1 - values[c.id]/100)}" 
+                                                    transform="rotate(-90 40 40)" 
+                                                    style="transition: stroke-dashoffset 0.3s ease" />
+                                            </svg>
+                                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;">
+                                                ${Math.round(values[c.id])}%
+                                            </div>
+                                        </div>
+                                        <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-secondary);">${c.name.split(' ')[1]}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Constituency Risk Map</h2>
+                        <div style="display: flex; justify-content: center; padding: 20px;">
+                            <svg width="400" height="280" viewBox="0 0 400 280">
+                                ${renderWards()}
+                            </svg>
+                        </div>
+                        <div style="display: flex; justify-content: center; gap: 1.5rem; font-size: 0.7rem; margin-top: 10px;" class="monospace">
+                            <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; background: var(--accent-blue); display: inline-block; margin-right: 5px;"></span> A Stronghold</div>
+                            <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; background: var(--accent-green); display: inline-block; margin-right: 5px;"></span> B Stronghold</div>
+                            <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; background: var(--accent-coral); display: inline-block; margin-right: 5px;"></span> C Stronghold</div>
+                            <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; background: #FFC107; display: inline-block; margin-right: 5px;"></span> Swing</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 2rem;">
+                    <h2>Critical Turning Points</h2>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; border-left: 2px solid var(--accent-blue); padding-left: 1rem;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; font-size: 0.9rem;">Caste bloc leader endorsement</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">expected: Week 2 | Impact: +8% to B</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; border-left: 2px solid var(--accent-blue); padding-left: 1rem;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; font-size: 0.9rem;">Infrastructure project announcement</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">Potential +5% for A in wards 3–5</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; border-left: 2px solid var(--accent-blue); padding-left: 1rem;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; font-size: 0.9rem;">Candidate C withdraws</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">Probability: 22% | 60% of votes shift to B</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; border-left: 2px solid var(--accent-blue); padding-left: 1rem;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; font-size: 0.9rem;">Voter ID drive targets youth</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">+3% turnout boost for B</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; border-left: 2px solid var(--accent-blue); padding-left: 1rem;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; font-size: 0.9rem;">Anti-incumbency rally planned</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">High risk event for A in Ward 8–12</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="wardTooltip" style="position: fixed; display: none; background: #050a0f; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 4px; font-size: 0.75rem; pointer-events: none; z-index: 1000;"></div>
+            `;
+        }
+
+        function updateSwing(key, val) {
+            swingState[key] = parseInt(val);
+            renderSwingAnalysis();
+        }
+
+        function renderWards() {
+            const wards = [
+                { id: 1, x: 50, y: 50, lead: 'A', margin: 12 },
+                { id: 2, x: 130, y: 50, lead: 'A', margin: 8 },
+                { id: 3, x: 210, y: 50, lead: 'B', margin: 5 },
+                { id: 4, x: 290, y: 50, lead: 'B', margin: 14 },
+                { id: 5, x: 50, y: 120, lead: 'A', margin: 18 },
+                { id: 6, x: 130, y: 120, lead: 'B', margin: 2 },
+                { id: 7, x: 210, y: 120, lead: 'C', margin: 22 },
+                { id: 8, x: 290, y: 120, lead: 'B', margin: 7 },
+                { id: 9, x: 50, y: 190, lead: 'C', margin: 11 },
+                { id: 10, x: 130, y: 190, lead: 'Swing', margin: 1 },
+                { id: 11, x: 210, y: 190, lead: 'Swing', margin: 0.5 },
+                { id: 12, x: 290, y: 190, lead: 'Swing', margin: 2 }
+            ];
+
+            const colors = { A: '#378ADD', B: '#639922', C: '#D85A30', Swing: '#FFC107' };
+
+            return wards.map(w => `
+                <rect x="${w.x}" y="${w.y}" width="70" height="60" rx="4" 
+                    fill="${colors[w.lead]}" fill-opacity="0.2" 
+                    stroke="${colors[w.lead]}" stroke-width="2" 
+                    onmouseenter="showWardTooltip(event, ${w.id}, '${w.lead}', ${w.margin})"
+                    onmouseleave="hideWardTooltip()"
+                    style="cursor: pointer; transition: fill-opacity 0.2s;"
+                    onmouseover="this.setAttribute('fill-opacity', '0.5')"
+                    onmouseout="this.setAttribute('fill-opacity', '0.2')" />
+                <text x="${w.x + 35}" y="${w.y + 35}" fill="white" font-size="12" font-weight="bold" text-anchor="middle" pointer-events="none">${w.id}</text>
+            `).join('');
+        }
+
+        function showWardTooltip(e, id, lead, margin) {
+            const tt = document.getElementById('wardTooltip');
+            tt.style.display = 'block';
+            tt.style.left = (e.clientX + 15) + 'px';
+            tt.style.top = (e.clientY + 15) + 'px';
+            tt.innerHTML = `
+                <div style="font-weight: bold; margin-bottom: 4px;">WARD ${id}</div>
+                <div>Leading: <span style="color: ${lead === 'A' ? '#378ADD' : (lead === 'B' ? '#639922' : (lead === 'C' ? '#D85A30' : '#FFC107'))}">${lead}</span></div>
+                <div>Margin: ${margin}%</div>
+            `;
+        }
+
+        function hideWardTooltip() {
+            document.getElementById('wardTooltip').style.display = 'none';
+        }
+
+    </script>
+</body>
+</html>
